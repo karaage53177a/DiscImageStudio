@@ -12,8 +12,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if ($Tag -cnotmatch '^v(?<version>(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?)$') {
-    throw 'Tag must be vA.B.C or vA.B.C-(alpha|beta|rc).N, with N starting at 1.'
+$number = '(0|[1-9][0-9]*)'
+$suffixPattern = '(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?(?:alpha|beta|rc)\.[1-9][0-9]*'
+if ($Tag -cnotmatch "^v(?<version>$number\.$number\.$number(?:-$suffixPattern)?)$") {
+    throw "Tag must be vA.B.C or vA.B.C-(feature-)?(alpha|beta|rc).N. Actual: '$Tag'."
 }
 $version = $Matches['version']
 if ($Repository -cnotmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') {
