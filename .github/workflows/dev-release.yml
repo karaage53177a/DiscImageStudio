@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dev-release
+  group: dev-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 defaults:
@@ -16,7 +16,7 @@ defaults:
 
 jobs:
   metadata:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref_type == 'branch' && github.ref_name != 'main'
     runs-on: windows-latest
     timeout-minutes: 5
     outputs:
@@ -79,7 +79,9 @@ jobs:
           $metadata = ./packaging/Get-ReleaseMetadata.ps1 -RequireReleaseNotes
           $commit = git rev-parse HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve the release commit.' }
-          git merge-base --is-ancestor $commit origin/dev
+          $branch = $env:GITHUB_REF_NAME
+          git merge-base --is-ancestor $commit "origin/$branch"
+          if ($LASTEXITCODE -ne 0) { throw "Release commit must belong to origin/$branch." }
           if ($LASTEXITCODE -ne 0) { throw 'Release commit must belong to origin/dev.' }
           "tag=$($metadata.Tag)" >> $env:GITHUB_OUTPUT
           "commit=$commit" >> $env:GITHUB_OUTPUT
