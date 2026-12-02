@@ -267,7 +267,7 @@
     "ja": "対応する実測プリセットを選択するか、DVD-Rカラー校正を行い、保存したプリセットを選択してください。",
     "tr": "Desteklenen ölçülmüş bir ön ayar seçin veya DVD-R renk kalibrasyonunu tamamlayıp ön ayarı kaydedin ve seçin.",
     "es": "Selecciona un ajuste medido compatible o completa la calibración de color DVD-R, guarda el ajuste y selecciónalo.",
-    "cs": "Vyberte podporovanou naměřenou předvolbu nebo dokončete kalibraci barev DVD-R, uložte ji jako předvolbu a vyberte ji."
+    "cs": "Vyberte podporovanou naměřenou předvolbu nebo dokončete kalibraci barev DVD-R, uložte ji jako předvolbu a\u00A0vyberte ji."
   },
   "DvdRgbk.MediaRequired": {
     "zh-CN": "请装入与工程预设类型和容量匹配的盘片。",
