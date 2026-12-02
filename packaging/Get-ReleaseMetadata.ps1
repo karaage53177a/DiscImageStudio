@@ -9,8 +9,9 @@ $workspaceRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $baseVersion = [string]$buildProps.Project.PropertyGroup.VersionPrefix
 $suffixNode = $buildProps.SelectSingleNode('/Project/PropertyGroup/VersionSuffix')
 $configuredSuffix = if ($null -ne $suffixNode) { $suffixNode.InnerText } else { '' }
-if ($configuredSuffix -and $configuredSuffix -cnotmatch '^(alpha|beta|rc)\.[1-9][0-9]*$') {
-    throw "VersionSuffix must be empty or (alpha|beta|rc).N, with N starting at 1."
+$suffixPattern = '(?:[a-z0-9]+(?:-[a-z0-9]+)*-)?(?:alpha|beta|rc)\.[1-9][0-9]*'
+if ($configuredSuffix -and $configuredSuffix -cnotmatch "^$suffixPattern$") {
+    throw "Invalid VersionSuffix: '$configuredSuffix'. Expected alpha.1 or feature-alpha.1."
 }
 $number = '(0|[1-9][0-9]*)'
 if ($baseVersion -cnotmatch "^$number\.$number\.$number$") {
@@ -26,8 +27,8 @@ if ([string]::IsNullOrEmpty($Tag)) {
     $Tag = "v$baseVersion"
     if ($configuredSuffix) { $Tag += "-$configuredSuffix" }
 }
-if ($Tag -cnotmatch "^v(?<base>$number\.$number\.$number)(?<suffix>-(alpha|beta|rc)\.[1-9][0-9]*)?$") {
-    throw "Tag must be vA.B.C or vA.B.C-(alpha|beta|rc).N, with N starting at 1."
+if ($Tag -cnotmatch "^v(?<base>$number\.$number\.$number)(?<suffix>-$suffixPattern)?$") {
+    throw "Invalid release tag: '$Tag'."
 }
 if ($Matches['base'] -cne $baseVersion) {
     throw "Tag $Tag does not match VersionPrefix $baseVersion in Directory.Build.props."
