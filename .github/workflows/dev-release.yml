@@ -82,7 +82,6 @@ jobs:
           $branch = $env:GITHUB_REF_NAME
           git merge-base --is-ancestor $commit "origin/$branch"
           if ($LASTEXITCODE -ne 0) { throw "Release commit must belong to origin/$branch." }
-          if ($LASTEXITCODE -ne 0) { throw 'Release commit must belong to origin/dev.' }
           "tag=$($metadata.Tag)" >> $env:GITHUB_OUTPUT
           "commit=$commit" >> $env:GITHUB_OUTPUT
           "prerelease=true" >> $env:GITHUB_OUTPUT
