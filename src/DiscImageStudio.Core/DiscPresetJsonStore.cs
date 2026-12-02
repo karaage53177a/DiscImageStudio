@@ -47,7 +47,9 @@ public sealed record DvdDiscPresetDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     string? Contributor = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    uint? UsableSectors = null);
+    uint? UsableSectors = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    DvdColorCalibration? DvdColorCalibration = null);
 
 public sealed record BluRayDiscPresetDefinition(
     string Id,

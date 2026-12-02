@@ -14,7 +14,8 @@ public sealed record DvdDiscPreset(
     double PitchQuadratic = 0,
     double PitchCubic = 0,
     string? Contributor = null,
-    uint? UsableSectors = null)
+    uint? UsableSectors = null,
+    DiscImageStudio.Core.DvdColorCalibration? DvdColorCalibration = null)
 {
     public uint ResolvedUsableSectors => ResolveUsableSectors(TotalSectors, UsableSectors);
 

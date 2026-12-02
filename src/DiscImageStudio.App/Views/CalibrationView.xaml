@@ -51,13 +51,67 @@
                     <TextBlock Text="{loc:Text Xaml.FineCalibrationPurpose}" Style="{StaticResource CompactHint}" />
                 </StackPanel>
             </RadioButton>
+            <RadioButton GroupName="CalibrationPhase" Margin="28,0,0,6"
+                         IsChecked="{Binding IsColorMode, Mode=OneWay}" Command="{Binding SelectColorModeCommand}">
+                <StackPanel>
+                    <TextBlock Text="{loc:Text DvdColor.Stage}" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Text DvdColor.Purpose}" Style="{StaticResource CompactHint}" />
+                </StackPanel>
+            </RadioButton>
         </WrapPanel>
+        <controls:VisibilityGate Grid.Row="2" IsOpen="{Binding IsColorMode}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{loc:Text DvdColor.Instructions}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding CurrentParametersSummary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <WrapPanel Margin="0,0,0,16">
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdColor.Generate}" Command="{Binding GenerateColorTargetCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdColor.Open}" Command="{Binding OpenColorTargetCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource CompactButton}" Content="{loc:Text Xaml.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,8" />
+                        <controls:ColorArtworkGuideButton Style="{StaticResource CompactButton}" Family="Dvd" Content="{loc:Text ColorArtwork.Guide.Open}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,0,0,16">
+                        <RadioButton Content="実測色による補正" GroupName="ColorMethod" IsChecked="{Binding UseMeasuredColorCalibration, Mode=OneWay}" Command="{Binding SelectMeasuredColorCommand}" Margin="0,0,24,0" />
+                        <RadioButton Content="各色への割り当て（従来方式）" GroupName="ColorMethod" IsChecked="{Binding UseAssignedColorCalibration, Mode=OneWay}" Command="{Binding SelectAssignedColorCommand}" />
+                    </WrapPanel>
+                    <controls:VisibilityGate IsOpen="{Binding UseAssignedColorCalibration}"><StackPanel>                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="各色に対応するリング番号を指定してください。" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <WrapPanel Margin="0,0,0,16">
+                        <StackPanel Margin="0,0,20,0"><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{loc:Text DvdColor.Red}" /><ComboBox Width="150" ItemsSource="{Binding ColorRingChoices}" SelectedItem="{Binding ColorRed}" /></StackPanel>
+                        <StackPanel Margin="0,0,20,0"><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{loc:Text DvdColor.Green}" /><ComboBox Width="150" ItemsSource="{Binding ColorRingChoices}" SelectedItem="{Binding ColorGreen}" /></StackPanel>
+                        <StackPanel Margin="0,0,20,0"><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{loc:Text DvdColor.Blue}" /><ComboBox Width="150" ItemsSource="{Binding ColorRingChoices}" SelectedItem="{Binding ColorBlue}" /></StackPanel>
+                        <StackPanel Margin="0,0,20,0"><TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{loc:Text DvdColor.Black}" /><ComboBox Width="150" ItemsSource="{Binding ColorRingChoices}" SelectedItem="{Binding ColorBlack}" /></StackPanel>
+                    </WrapPanel>
+</StackPanel></controls:VisibilityGate><controls:VisibilityGate IsOpen="{Binding UseMeasuredColorCalibration}"><StackPanel>                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" Text="実測色による補正：内側からリング1・2・3・4の色を #RRGGBB 形式で入力します（例：#C03040 #B09030 #309060 #305090）。黄色も見えたまま入力してください。4本すべての色を入力してください。" />
+                    <TextBox Text="{Binding MeasuredRingColors, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" ToolTip="リング1 リング2 リング3 リング4（#RRGGBB）" />
+                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" Text="画像を開き、リング1〜4の採色位置をクリックしてください。正方形への切り抜きや中心合わせは不要です。各リングを同じ照明条件で採色し、取り込み後に値を確認・修正できます。" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Style="{StaticResource CompactButton}" Content="画像を開いて採色位置を指定" Command="{Binding ImportRingColorsCommand}" />
+                    </StackPanel>
+</StackPanel></controls:VisibilityGate>
+                    <CheckBox IsChecked="{Binding ColorConfirmed}" Margin="0,0,0,16">
+                        <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="同じ環境で観測した色と、各リングへの対応を確認しました。" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <Button Style="{StaticResource CompactButton}" Content="{loc:Text DvdColor.Apply}" Command="{Binding ApplyColorCalibrationCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding ColorCalibrationStatus}" TextWrapping="Wrap" />                    <controls:VisibilityGate IsOpen="{Binding ColorGeometryMismatch}">
+                        <StackPanel>
+                            <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Text="色見本を焼いた時点の径・ピッチ・容量と、現在の校正設定が異なります。下のボタンで色見本の値に戻せます。入力した色は保持されます。復元後、確認欄を再度チェックしてください。" Margin="0,8" />
+                            <Button Style="{StaticResource CompactButton}" Content="色見本の幾何パラメーターを復元" Command="{Binding RestoreColorGeometryCommand}" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </controls:VisibilityGate>
+                </StackPanel>
+            </ScrollViewer>
+        </controls:VisibilityGate>
         <!-- One scroll surface: in the wide layout the work area is exactly the viewport tall
              (the step column is an accordion that never grows past it), in the narrow layout
              it stacks and the page scrolls as one. -->
         <ScrollViewer x:Name="WorkScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnWorkScrollChanged"
                       SizeChanged="OnWorkspaceSizeChanged" controls:ScrollMaskBehavior.Enabled="True">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer"><Style.Triggers>
+                    <DataTrigger Binding="{Binding IsColorMode}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                </Style.Triggers></Style>
+            </ScrollViewer.Style>
             <Grid x:Name="WorkArea">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

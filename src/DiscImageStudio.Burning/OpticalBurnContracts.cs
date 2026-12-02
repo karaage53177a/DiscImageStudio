@@ -119,7 +119,8 @@ public sealed record OpticalBurnRequest(
     // If set, the burner verifies the DVD-RW media ID after preventing removal and before erasing or writing.
     public string? RequiredDvdRwMediaId { get; init; }
 
-    // A calibrated write-once DVD uses its full physical geometry and starts on a blank single-layer DVD-R.
+    // Physical capacity observed during preparation, rechecked under the tray lock on
+    // a blank single-layer DVD-R. The calibrated output may occupy a smaller range.
     public uint? RequiredDvdRecordableTotalSectors { get; init; }
 
     // Checked under the tray lock for CD-R and CD-RW color tracks.

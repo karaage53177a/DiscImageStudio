@@ -125,7 +125,7 @@ public partial class BurnViewModel : ObservableObject
         {
             if (!UseCalibrationPattern && args.PropertyName is
                 nameof(DiscParametersState.DvdReadCompatibility) or nameof(DiscParametersState.DvdReadCompatibilityMode)
-                or nameof(DiscParametersState.DvdUseRgbk))
+                or nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.DvdColorCalibration))
             {
                 OnPropertyChanged(nameof(DvdReadCompatibility));
                 OnPropertyChanged(nameof(DvdReadCompatibilityMode));
@@ -684,9 +684,10 @@ public partial class BurnViewModel : ObservableObject
                     };
                 }
             }
-            if (rgbkOptions is not null && (capacity.TotalSectors != rgbkOptions.TotalSectors
-                || capacity.WritableSectors != rgbkOptions.OutputSectors))
-                throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
+            if (rgbkOptions is not null && !DvdRgbkProject.FitsCapacity(rgbkOptions, capacity.TotalSectors,
+                capacity.WritableSectors))
+                throw new ArgumentException(L.T("DvdRgbk.MediaRequired")
+                    + $" (project total={rgbkOptions.TotalSectors}, output={rgbkOptions.OutputSectors}; disc total={capacity.TotalSectors}, writable={capacity.WritableSectors})");
             BluRayRewritablePreparation? bluRayPreparation = capacity.BluRayRewritablePreparation;
             if (calibration)
             {
@@ -758,7 +759,8 @@ public partial class BurnViewModel : ObservableObject
                         Produce, selectedWriteSpeed.Speed, OverwriteRewritableMedia: !recordable && AllowRewritableOverwrite)
                     {
                         RequiredDvdRwMediaId = recordable ? null : DvdRgbkStreamingGenerator.MediaId,
-                        RequiredDvdRecordableTotalSectors = recordable ? rgbkOptions.TotalSectors : null,
+                        RequiredDvdRecordableTotalSectors = recordable
+                            ? DvdRgbkProject.RecordableCapacityForBurn(rgbkOptions, capacity.TotalSectors, capacity.WritableSectors) : null,
                     };
                     contentDescription = L.T("ColorArtwork.Mode")
                         + L.F($" · {rgbkOptions.OutputSectors} 扇区 · {rgbkOptions.ContentLength / (1024.0 * 1024.0):F1} MiB");

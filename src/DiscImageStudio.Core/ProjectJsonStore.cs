@@ -15,7 +15,9 @@ public sealed record ProjectGeometry(
     double PitchQuadratic = 0,
     double PitchCubic = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    long? UsableSectors = null);
+    long? UsableSectors = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    DvdColorCalibration? DvdColorCalibration = null);
 
 /// <summary>One design layer: an image placed relative to the disc centre. Translation is in
 /// millimetres (+x right, +y down on the canvas), rotation in degrees clockwise, and scale is
@@ -42,7 +44,8 @@ public sealed record ProjectOutputs(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool OuterRingBleed = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DvdReadCompatibilityMode = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DvdUseRgbk = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CdUseRgbk = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CdUseRgbk = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DvdColorModeExplicit = false);
 
 /// <summary>The Blu-ray artwork mode and the polarity used for ordinary 3T/6T artwork.</summary>
 public sealed record ProjectBluRaySettings(

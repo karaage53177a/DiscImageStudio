@@ -187,7 +187,7 @@ public partial class LivePreviewViewModel : ObservableObject
     /// </summary>
     private void State_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.CdUseRgbk)
+        if (e.PropertyName is nameof(DiscParametersState.DvdUseRgbk) or nameof(DiscParametersState.DvdColorCalibration) or nameof(DiscParametersState.CdUseRgbk)
             or nameof(DiscParametersState.BdUseDiffraction))
         {
             RaiseProjectionMode();

@@ -1,0 +1,102 @@
+{
+  "DvdColor.Stage": {
+    "en": "DVD-R color calibration",
+    "ja": "DVD-R カラー校正",
+    "zh-CN": "DVD-R color calibration"
+  },
+  "DvdColor.Purpose": {
+    "en": "Measure the four diffraction textures",
+    "ja": "4種類の回折パターンの発色を確認",
+    "zh-CN": "Measure the four diffraction textures"
+  },
+  "DvdColor.Instructions": {
+    "en": "First complete coarse, boundary and fine geometry calibration. Generate the color target with those parameters, then burn the ISO using the image-burning page to a single-layer DVD-R of the same type, with the same drive and write speed you will use for artwork. Read compatibility is disabled for this target. Open its .dvd-color.json record when returning later.",
+    "ja": "先に概略・境界・精密校正を行ってください。そのパラメーターで色見本を生成し、イメージ書き込み画面から単層DVD-Rに書き込みます。本番と同じディスクの種類・ドライブ・書き込み速度を使用してください。色見本では読み取り互換モードを使用しません。後日再開する場合は同時に生成した .dvd-color.json を開きます。",
+    "zh-CN": "First complete coarse, boundary and fine geometry calibration. Generate the color target with those parameters, then burn the ISO using the image-burning page to a single-layer DVD-R of the same type, with the same drive and write speed you will use for artwork. Read compatibility is disabled for this target. Open its .dvd-color.json record when returning later."
+  },
+  "DvdColor.Generate": {
+    "en": "Generate color target",
+    "ja": "色見本を生成",
+    "zh-CN": "Generate color target"
+  },
+  "DvdColor.Open": {
+    "en": "Open color record",
+    "ja": "カラー校正記録を開く",
+    "zh-CN": "Open color record"
+  },
+  "DvdColor.Rings": {
+    "en": "The four equal-width rings are numbered 1–4 from the inner edge of the recorded area outward. At the viewing angle shown in the guide, choose a different ring for each color. If four distinct colors cannot be identified, do not apply the calibration: these textures may not suit the medium.",
+    "ja": "リング全体を1色として判定しないでください。光源と目の位置を固定し、同じ方向の細い範囲で4本を比較します。白く飛んだ反射や虹の帯を避け、観察ガイドで角度を合わせてください。番号は記録領域の内側から1・2・3・4です。下の各欄で、その色に最も近いリングを指定します。黄を緑、青を黒として無理に割り当てないでください。赤・緑・青と十分暗いリングが同時に得られない場合、現在の4パターンでは校正できません。",
+    "zh-CN": "The four equal-width rings are numbered 1–4 from the inner edge of the recorded area outward. At the viewing angle shown in the guide, choose a different ring for each color. If four distinct colors cannot be identified, do not apply the calibration: these textures may not suit the medium."
+  },
+  "DvdColor.Red": {
+    "en": "Red",
+    "ja": "赤に見えるリング番号",
+    "zh-CN": "Red"
+  },
+  "DvdColor.Green": {
+    "en": "Green",
+    "ja": "緑に見えるリング番号",
+    "zh-CN": "Green"
+  },
+  "DvdColor.Blue": {
+    "en": "Blue",
+    "ja": "青に見えるリング番号",
+    "zh-CN": "Blue"
+  },
+  "DvdColor.Black": {
+    "en": "Black / darkest",
+    "ja": "黒（暗部）のリング番号",
+    "zh-CN": "Black / darkest"
+  },
+  "DvdColor.Confirm": {
+    "en": "I tested a single-layer DVD-R and verified all four colors and the shape across the recorded area.",
+    "ja": "同じ観察方向で赤・緑・青・暗部を識別できました（黄や青を別の色に読み替えていません）。",
+    "zh-CN": "I tested a single-layer DVD-R and verified all four colors and the shape across the recorded area."
+  },
+  "DvdColor.Apply": {
+    "en": "Apply color calibration",
+    "ja": "カラー校正を適用",
+    "zh-CN": "Apply color calibration"
+  },
+  "DvdColor.Applied": {
+    "en": "Color calibration applied to this setup. Use Save as preset, then select that preset in your DVD project settings. Changing geometry requires another color test.",
+    "ja": "この校正設定にカラー校正を適用しました。「プリセットとして保存」した後、DVDプロジェクトの設定でそのプリセットを選択してください。幾何パラメーターを変更した場合は色見本を再確認してください。",
+    "zh-CN": "颜色校准已应用到当前校准设置。请保存为预设，然后在 DVD 工程设置中选择该预设。修改几何参数后需要重新测试颜色。"
+  },
+  "DvdColor.NoTarget": {
+    "en": "Generate a color target or open its record before applying calibration.",
+    "ja": "色見本を生成するか、校正記録を開いてください。",
+    "zh-CN": "Generate a color target or open its record before applying calibration."
+  },
+  "DvdColor.GeometryChanged": {
+    "en": "The current geometry differs from the color target. Restore its parameters or generate a new target.",
+    "ja": "現在の幾何パラメーターが色見本と異なります。測定時の値に戻すか色見本を再生成してください。",
+    "zh-CN": "The current geometry differs from the color target. Restore its parameters or generate a new target."
+  },
+  "DvdColor.Measure": {
+    "en": "Enter or import four measured #RRGGBB colors in inner-to-outer order, review them and apply.",
+    "ja": "実測色を内側から順に入力・取り込み、確認して適用してください。実測色は同じ色でも構いません。形式は #RRGGBB を4個です。",
+    "zh-CN": "Select each observed color, confirm the result, then apply. Each ring must be assigned exactly once."
+  },
+  "DvdColor.DvdOnly": {
+    "en": "Color calibration supports single-layer DVD-R only. Check the DVD geometry and writable capacity.",
+    "ja": "カラー校正は単層DVD-R専用です。DVDの幾何パラメーターと書き込み可能容量を確認してください。",
+    "zh-CN": "Color calibration supports single-layer DVD-R only. Check the DVD geometry and writable capacity."
+  },
+  "DvdColor.Generating": {
+    "en": "Generating DVD-R color target…",
+    "ja": "DVD-Rの色見本を生成中…",
+    "zh-CN": "Generating DVD-R color target…"
+  },
+  "DvdColor.Generated": {
+    "en": "Color target and record saved. Burn the ISO to DVD-R, inspect the rings and apply the measured colors.",
+    "ja": "色見本と校正記録を保存しました。ISOをDVD-Rに書き込み、リングの発色を確認して結果を適用してください。",
+    "zh-CN": "Color target and record saved. Burn the ISO to DVD-R, inspect the rings and apply the measured colors."
+  },
+  "DvdColor.Invalid": {
+    "en": "Invalid DVD-R color calibration record.",
+    "ja": "DVD-Rカラー校正記録が無効です。",
+    "zh-CN": "Invalid DVD-R color calibration record."
+  }
+}

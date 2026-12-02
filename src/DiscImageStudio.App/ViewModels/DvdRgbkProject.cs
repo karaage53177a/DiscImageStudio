@@ -7,6 +7,19 @@ namespace DiscImageStudio.ViewModels;
 /// <summary>The same project and geometry restrictions apply to DVD RGBK export and burn.</summary>
 internal static class DvdRgbkProject
 {
+    internal static bool FitsCapacity(DvdStreamingOptions options, long total, long writable)
+        => (options.ColorCalibration is not null
+                && DvdRgbkStreamingGenerator.GetMediaKind(options) == DvdRgbkMediaKind.DvdR
+                ? total >= options.TotalSectors : total == options.TotalSectors)
+            && writable >= options.OutputSectors;
+
+    // Lock-time verification checks the medium that was probed, not the calibrated
+    // spiral's address span. Neither TotalSectors nor the generated payload is rescaled.
+    internal static uint RecordableCapacityForBurn(DvdStreamingOptions options, long total, long writable)
+    {
+        if (!FitsCapacity(options, total, writable)) throw new ArgumentException(L.T("DvdRgbk.MediaRequired"));
+        return checked((uint)total);
+    }
     internal static string ViewingHint => L.Format("ColorArtwork.ViewingHint",
         Math.Round(DvdRgbkStreamingGenerator.ReferenceIncidenceDegrees, 1));
 
@@ -37,7 +50,8 @@ internal static class DvdRgbkProject
 
         return new DvdStreamingOptions(checked((uint)geometry.Sectors), geometry.InnerRadiusMm,
             geometry.OuterRadiusMm, PitchLinear: geometry.PitchLinear, PitchQuadratic: geometry.PitchQuadratic,
-            PitchCubic: geometry.PitchCubic, UsableSectors: checked((uint)(geometry.UsableSectors ?? geometry.Sectors)));
+            PitchCubic: geometry.PitchCubic, UsableSectors: checked((uint)(geometry.UsableSectors ?? geometry.Sectors)),
+            ColorCalibration: geometry.DvdColorCalibration);
     }
 
     internal static DvdHybridStreamingPlan? PrepareHybrid(DvdStreamingOptions options, DiscParametersState state)

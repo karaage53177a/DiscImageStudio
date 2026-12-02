@@ -57,11 +57,13 @@ public partial class CalibrationViewModel : ObservableObject
         InitializePhotoCommands();
         InitializeRingCommands();
         InitializeCapacityCommands();
+        InitializeColorCommands();
         RefreshCoarseSetup();
         shell.BusyChanged += () => { OnPropertyChanged(nameof(IsBusy)); RefreshCommands(); };
         // The target is a snapshot. Edits here change the setup for the next target.
         state.PropertyChanged += (_, change) =>
         {
+            RefreshColorCommands();
             OnPropertyChanged(nameof(CurrentParametersSummary));
             OnPropertyChanged(nameof(SetupPitchLinear));
             OnPropertyChanged(nameof(SetupPitchQuadratic));
@@ -237,6 +239,7 @@ public partial class CalibrationViewModel : ObservableObject
         RefreshApplyParametersState();
         RelocalizeFitStatus();
         RelocalizePhoto();
+        RefreshColorCommands();
         foreach (RingChoice choice in RingChoices) choice.RefreshLabel();
         foreach (ArcBandChoice choice in ArcBandNames) choice.RefreshLabel();
         foreach (ArcDirectionChoice choice in ArcDirections) choice.RefreshLabel();
@@ -423,7 +426,8 @@ public partial class CalibrationViewModel : ObservableObject
                 _ => OpticalDiscFamily.BluRay,
             };
             string name = _state.AddUserPreset(family, result.Name, p.InnerRadiusMm, p.OuterRadiusMm,
-                p.Sectors, p.PitchLinear, p.PitchQuadratic, p.PitchCubic, p.BluRayInvertMapping, p.UsableSectors);
+                p.Sectors, p.PitchLinear, p.PitchQuadratic, p.PitchCubic, p.BluRayInvertMapping, p.UsableSectors,
+                colorCalibration: family == OpticalDiscFamily.Dvd ? _state.DvdColorCalibration : null);
             // The catalog is shared. Only the list in project dialogs is refreshed.
             _shell.State.UsePresetCatalog(_state);
             _statusMessage = L.F($"已保存为预设：{name}");
@@ -1178,6 +1182,7 @@ public partial class CalibrationViewModel : ObservableObject
         CreateTargetCommand.NotifyCanExecuteChanged(); BrowseOutputCommand.NotifyCanExecuteChanged();
         SaveAsPresetCommand.NotifyCanExecuteChanged();
         RefreshCapacityCommands();
+        RefreshColorCommands();
         ExportPngCommand.NotifyCanExecuteChanged(); GenerateImageCommand.NotifyCanExecuteChanged();
         StreamBurnCommand.NotifyCanExecuteChanged(); SaveSessionCommand.NotifyCanExecuteChanged();
         OpenSessionCommand.NotifyCanExecuteChanged(); SolveCommand.NotifyCanExecuteChanged();

@@ -523,7 +523,8 @@ public partial class ShellViewModel : ObservableObject
                 result.PitchLinear,
                 result.PitchQuadratic,
                 result.PitchCubic,
-                UsableSectors: result.UsableSectors),
+                UsableSectors: result.UsableSectors,
+                DvdColorCalibration: result.DvdColorCalibration),
             [],
             new ProjectOutputs(
                 Path.Combine(
@@ -675,7 +676,8 @@ public partial class ShellViewModel : ObservableObject
 
         ProjectGeometry geometry = new(result.InnerRadiusMm, result.OuterRadiusMm, result.Sectors,
             result.PitchLinear, result.PitchQuadratic, result.PitchCubic,
-            DiscParametersState.ResolveUsableSectors(CurrentProject!.Family, result.Sectors, result.UsableSectors));
+            DiscParametersState.ResolveUsableSectors(CurrentProject!.Family, result.Sectors, result.UsableSectors),
+            result.DvdColorCalibration);
         bool synchronizePreview = result.SynchronizePreview
             || geometry != ProjectSession.CaptureGeometry(CurrentProject!, State);
         _isApplyingProject = true;
@@ -693,6 +695,7 @@ public partial class ShellViewModel : ObservableObject
                     State.DvdPitchLinear = ProjectSession.Format(result.PitchLinear);
                     State.DvdPitchQuadratic = ProjectSession.Format(result.PitchQuadratic);
                     State.DvdPitchCubic = ProjectSession.Format(result.PitchCubic);
+                    State.DvdColorCalibration = result.DvdColorCalibration;
                     break;
                 case OpticalDiscFamily.BluRay:
                     State.BdInnerRadius = ProjectSession.Format(result.InnerRadiusMm);
@@ -901,6 +904,7 @@ public partial class ShellViewModel : ObservableObject
         nameof(DiscParametersState.DvdPitchLinear),
         nameof(DiscParametersState.DvdPitchQuadratic),
         nameof(DiscParametersState.DvdPitchCubic),
+        nameof(DiscParametersState.DvdColorCalibration),
         nameof(DiscParametersState.DvdImagePath),
         nameof(DiscParametersState.DvdOutputPath),
         nameof(DiscParametersState.DvdDataDirectory),
@@ -987,6 +991,7 @@ public partial class ShellViewModel : ObservableObject
             or nameof(DiscParametersState.BdOuterRingBleed)
             or nameof(DiscParametersState.CdPitchLinear) or nameof(DiscParametersState.CdPitchQuadratic) or nameof(DiscParametersState.CdPitchCubic)
             or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic) or nameof(DiscParametersState.DvdPitchCubic)
+            or nameof(DiscParametersState.DvdColorCalibration)
             or nameof(DiscParametersState.BdPitchLinear) or nameof(DiscParametersState.BdPitchQuadratic) or nameof(DiscParametersState.BdPitchCubic))
         {
             Design?.RefreshGeometry();

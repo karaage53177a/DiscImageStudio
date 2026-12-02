@@ -261,13 +261,13 @@
     "cs": "Nastavení kompatibility čtení platí pouze pro standardní kresbu na DVD."
   },
   "DvdRgbk.ProjectRequired": {
-    "zh-CN": "请选择威宝 43533 / 43523、铼德 E 时代 DVD-R，或威宝 43284 / 43285 DVD-RW 的完整实测预设。",
-    "en": "Choose the full measured preset for Verbatim 43533 / 43523, Ritek E-series DVD-R, or Verbatim 43284 / 43285 DVD-RW.",
-    "zh-TW": "請選擇威寶 43533 / 43523、錸德 E 時代 DVD-R，或威寶 43284 / 43285 DVD-RW 的完整實測預設。",
-    "ja": "Verbatim 43533 / 43523、Ritek E シリーズ DVD-R、または Verbatim 43284 / 43285 DVD-RW の全容量の実測プリセットを選択してください。",
-    "tr": "Verbatim 43533 / 43523, Ritek E serisi DVD-R veya Verbatim 43284 / 43285 DVD-RW için tam ölçülmüş ön ayarı seçin.",
-    "es": "Selecciona el ajuste medido de capacidad completa para el DVD-R Verbatim 43533 / 43523, Ritek serie E o el DVD-RW Verbatim 43284 / 43285.",
-    "cs": "Vyberte úplnou naměřenou předvolbu pro DVD-R Verbatim 43533 / 43523, Ritek řady E nebo DVD-RW Verbatim 43284 / 43285."
+    "zh-CN": "请选择支持的实测预设，或完成 DVD-R 颜色校准并保存、选择该预设。",
+    "en": "Choose a supported measured preset, or complete DVD-R color calibration and save and select that preset.",
+    "zh-TW": "請選擇支援的實測預設，或完成 DVD-R 色彩校準後儲存並選擇該預設。",
+    "ja": "対応する実測プリセットを選択するか、DVD-Rカラー校正を行い、保存したプリセットを選択してください。",
+    "tr": "Desteklenen ölçülmüş bir ön ayar seçin veya DVD-R renk kalibrasyonunu tamamlayıp ön ayarı kaydedin ve seçin.",
+    "es": "Selecciona un ajuste medido compatible o completa la calibración de color DVD-R, guarda el ajuste y selecciónalo.",
+    "cs": "Vyberte podporovanou naměřenou předvolbu nebo dokončete kalibraci barev DVD-R, uložte ji jako předvolbu a vyberte ji."
   },
   "DvdRgbk.MediaRequired": {
     "zh-CN": "请装入与工程预设类型和容量匹配的盘片。",

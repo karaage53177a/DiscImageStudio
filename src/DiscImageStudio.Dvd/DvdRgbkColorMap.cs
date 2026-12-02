@@ -16,9 +16,10 @@ internal static class DvdRgbkColorMap
         return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
     }).ToArray();
 
-    internal static byte[] Load(string path, int parallelism, CancellationToken token)
+    internal static byte[] Load(string path, int parallelism, CancellationToken token, DiscImageStudio.Core.DvdColorCalibration? calibration = null)
     {
         token.ThrowIfCancellationRequested();
+        var measured = calibration?.MeasuredColors is { } colors ? new MeasuredColorMixer(colors) : null;
         BgraRaster source = RasterCodec.LoadBgra32(path);
         int shortSide = Math.Min(source.Width, source.Height);
         int startX = (source.Width - shortSide) / 2;
@@ -38,7 +39,8 @@ internal static class DvdRgbkColorMap
                     ? BinaryPrimitives.ReadUInt32LittleEndian(source.Pixels.AsSpan(
                         ((startY + y) * source.Width + startX + x) * Components))
                     : BoxPixel(source, startX, startY, intervals[x], rows);
-                uint weights = Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
+                uint weights = measured is null ? Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24))
+                    : measured.Mix((byte)(color >> 16), (byte)(color >> 8), (byte)color, (byte)(color >> 24));
                 BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan((y * Side + x) * Components), weights);
             }
         });
@@ -184,8 +186,19 @@ internal static class DvdRgbkColorMap
         return (uint)weights[0] | (uint)weights[1] << 8 | (uint)weights[2] << 16 | (uint)weights[3] << 24;
     }
 
-    internal static void WritePreviewPixel(uint weights, Span<byte> pixel)
+    internal static void WritePreviewPixel(uint weights, Span<byte> pixel, DiscImageStudio.Core.DvdColorCalibration? calibration = null)
     {
+        if (calibration?.MeasuredColors is { } measured)
+        {
+            for (int c = 0; c < 3; c++)
+            {
+                double value = 0;
+                for (int i = 0; i < 4; i++) value += Linear[(measured[i] >> (8*c)) & 255] * ((weights >> (8*i)) & 255) / 255.0;
+                pixel[c] = SrgbByte(value);
+            }
+            pixel[3] = 255;
+            return;
+        }
         double r = (weights & 255) / 255.0;
         double g = ((weights >> 8) & 255) / 255.0;
         double b = ((weights >> 16) & 255) / 255.0;

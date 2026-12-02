@@ -597,7 +597,7 @@ public sealed class WindowsImapiBurner : IOpticalDiscBurner
                     long total = ReadDvdSectorCount(DvdMinusR, Convert.ToInt64(format.TotalSectorsOnMedia));
                     long free = Convert.ToInt64(format.FreeSectorsOnMedia);
                     if ((mediaState & BlankMediaState) == 0 || total != expectedDvdSectors
-                        || free != request.ContentLength / OpticalBurnMedia.GetSectorBytes(request.MediaKind))
+                        || free < request.ContentLength / OpticalBurnMedia.GetSectorBytes(request.MediaKind))
                         throw new InvalidOperationException("空白 DVD-R 的可写范围与彩色工程预设不符。");
                 }
                 else if (IsRewritableDvd(mediaType))

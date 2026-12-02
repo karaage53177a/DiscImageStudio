@@ -6,11 +6,12 @@ namespace DiscImageStudio.ViewModels;
 
 public partial class CalibrationViewModel
 {
-    private enum CalibrationStage { Coarse, SingleLine, Fine }
+    private enum CalibrationStage { Coarse, SingleLine, Fine, Color }
     private CalibrationStage _stage = CalibrationStage.Coarse;
     public bool IsCoarseMode => _stage == CalibrationStage.Coarse;
     public bool IsIntermediateMode => _stage == CalibrationStage.SingleLine;
     public bool IsFineMode => _stage == CalibrationStage.Fine;
+    public bool IsColorMode => _stage == CalibrationStage.Color;
     public RelayCommand SelectIntermediateModeCommand { get; private set; } = null!;
     public bool IsFineStep => IsTraceStep && IsFineMode && _target is { HasCrossArms: true, HasSingleRadialLine: false, HasBoundaryPattern: false };
     public bool IsLineFitStep => IsFineStep || (IsTraceStep && IsIntermediateMode && (_target?.HasSingleRadialLine == true || HasBoundarySegments));
@@ -20,6 +21,7 @@ public partial class CalibrationViewModel
 
     private bool TargetMatchesStage => _stage switch
     {
+        CalibrationStage.Color => false,
         CalibrationStage.SingleLine => _target?.HasSingleRadialLine == true || HasBoundarySegments,
         CalibrationStage.Fine => _target is { HasCrossArms: true, HasSingleRadialLine: false, HasBoundaryPattern: false },
         // Old combination targets could be used both for ring measurements and cross fitting.
@@ -40,6 +42,7 @@ public partial class CalibrationViewModel
         OnPropertyChanged(nameof(IsCoarseMode));
         OnPropertyChanged(nameof(IsIntermediateMode));
         OnPropertyChanged(nameof(IsFineMode));
+        OnPropertyChanged(nameof(IsColorMode));
         OnPropertyChanged(nameof(IsRingStep));
         OnPropertyChanged(nameof(IsRadialArcStep));
         OnPropertyChanged(nameof(IsClockStep));

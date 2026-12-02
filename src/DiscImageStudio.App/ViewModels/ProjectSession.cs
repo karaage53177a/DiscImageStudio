@@ -33,7 +33,10 @@ internal static class ProjectSession
         state.CdUseRgbk = document.IsCd && outputs.CdUseRgbk;
         state.BdUseDiffraction = document.IsBluRay && document.BluRay?.UseDiffraction == true;
         state.DvdReadCompatibility = document.IsDvd && outputs.DvdReadCompatibility;
-        state.DvdUseRgbk = document.IsDvd && outputs.DvdUseRgbk;
+        state.DvdUseRgbk = document.IsDvd && (outputs.DvdUseRgbk
+            || (!outputs.DvdColorModeExplicit && geometry.DvdColorCalibration?.Matches(
+                geometry.Sectors, geometry.UsableSectors ?? geometry.Sectors, geometry.InnerRadiusMm,
+                geometry.OuterRadiusMm, geometry.PitchLinear, geometry.PitchQuadratic, geometry.PitchCubic) == true));
         state.DvdReadCompatibilityMode = document.IsDvd
             ? outputs.DvdReadCompatibilityMode ?? DvdReadCompatibilityModes.Current
             : DvdReadCompatibilityModes.Current;
@@ -48,6 +51,7 @@ internal static class ProjectSession
                 state.DvdPitchLinear = Format(geometry.PitchLinear);
                 state.DvdPitchQuadratic = Format(geometry.PitchQuadratic);
                 state.DvdPitchCubic = Format(geometry.PitchCubic);
+                state.DvdColorCalibration = geometry.DvdColorCalibration;
                 // The design projection starts neutral: measured geometry follows the project
                 // until the calibration workflow supplies a real disc's radii.
                 state.DvdActualInnerRadius = inner;
@@ -122,7 +126,8 @@ internal static class ProjectSession
                     ParameterParser.ParseDouble(state.DvdPitchLinear, L.T("DVD 相对一次项")),
                     ParameterParser.ParseDouble(state.DvdPitchQuadratic, L.T("DVD 相对二次项")),
                     ParameterParser.ParseDouble(state.DvdPitchCubic, L.T("DVD 相对三次项")),
-                    UsableSectors: state.GetUsableSectors(current.Family, applyOuterRingBleed: false));
+                    UsableSectors: state.GetUsableSectors(current.Family, applyOuterRingBleed: false),
+                    DvdColorCalibration: state.DvdColorCalibration);
             case OpticalDiscFamily.BluRay:
                 return new ProjectGeometry(
                     ParameterParser.ParsePositiveDouble(state.BdInnerRadius, L.T("蓝光内半径")),
@@ -160,7 +165,7 @@ internal static class ProjectSession
                     OuterRingBleed: state.DvdOuterRingBleed,
                     DvdReadCompatibilityMode: state.DvdReadCompatibilityMode == DvdReadCompatibilityModes.Current
                         ? null : state.DvdReadCompatibilityMode,
-                    DvdUseRgbk: state.DvdUseRgbk);
+                    DvdUseRgbk: state.DvdUseRgbk, DvdColorModeExplicit: true);
             case OpticalDiscFamily.BluRay:
                 return new ProjectOutputs(
                     RequireOutput(state.BdOutputPath, L.T("蓝光 ISO 输出位置")),

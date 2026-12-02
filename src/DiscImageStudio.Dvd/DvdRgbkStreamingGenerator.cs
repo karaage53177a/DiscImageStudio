@@ -58,6 +58,10 @@ public static class DvdRgbkStreamingGenerator
     public static DvdRgbkMediaKind? GetMediaKind(ProjectGeometry geometry)
     {
         ArgumentNullException.ThrowIfNull(geometry);
+        if (geometry.DvdColorCalibration?.Matches(geometry.Sectors, geometry.UsableSectors ?? geometry.Sectors,
+            geometry.InnerRadiusMm, geometry.OuterRadiusMm, geometry.PitchLinear, geometry.PitchQuadratic,
+            geometry.PitchCubic) == true) return DvdRgbkMediaKind.DvdR;
+        if (geometry.DvdColorCalibration is not null) return null;
         return MatchMediaKind(geometry.Sectors, geometry.UsableSectors ?? geometry.Sectors,
             geometry.InnerRadiusMm, geometry.OuterRadiusMm, geometry.PitchLinear, geometry.PitchQuadratic,
             geometry.PitchCubic, DvdStreamingOptions.StandardChannelBitLengthNm);
@@ -66,6 +70,11 @@ public static class DvdRgbkStreamingGenerator
     public static DvdRgbkMediaKind? GetMediaKind(DvdStreamingOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (!options.ReadCompatibility && options.ChannelBitLengthNm == DvdStreamingOptions.StandardChannelBitLengthNm
+            && options.ColorCalibration?.Matches(options.TotalSectors, options.OutputSectors,
+                options.InnerRadiusMm, options.OuterRadiusMm, options.PitchLinear, options.PitchQuadratic,
+                options.PitchCubic) == true) return DvdRgbkMediaKind.DvdR;
+        if (options.ColorCalibration is not null) return null;
         return options.ReadCompatibility ? null
             : MatchMediaKind(options.TotalSectors, options.OutputSectors, options.InnerRadiusMm, options.OuterRadiusMm,
                 options.PitchLinear, options.PitchQuadratic, options.PitchCubic, options.ChannelBitLengthNm);
@@ -100,23 +109,38 @@ public static class DvdRgbkStreamingGenerator
         return GenerateCore(imagePath, output, options, plan, progress, cancellationToken);
     }
 
+    public static DvdStreamingSummary GenerateColorCalibration(Stream output, DvdStreamingOptions options,
+        Action<DvdStreamingProgress>? progress = null, CancellationToken cancellationToken = default)
+        => GenerateCore("dvd-color-calibration", output, options, null, progress, cancellationToken, calibration: true);
+
     private static DvdStreamingSummary GenerateCore(string imagePath, Stream output, DvdStreamingOptions options,
-        DvdHybridStreamingPlan? plan, Action<DvdStreamingProgress>? progress, CancellationToken cancellationToken)
+        DvdHybridStreamingPlan? plan, Action<DvdStreamingProgress>? progress, CancellationToken cancellationToken,
+        bool calibration = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
         ArgumentNullException.ThrowIfNull(output);
-        ValidateOptions(options);
+        if (calibration)
+        {
+            options.Validate();
+            var candidate = new DvdColorCalibration(options.TotalSectors, options.OutputSectors,
+                options.InnerRadiusMm, options.OuterRadiusMm, options.PitchLinear, options.PitchQuadratic, options.PitchCubic);
+            if (!candidate.IsValid || options.ReadCompatibility
+                || options.ChannelBitLengthNm != DvdStreamingOptions.StandardChannelBitLengthNm)
+                throw new ArgumentException("Color calibration requires a single-layer DVD-R with read compatibility disabled.");
+        }
+        else ValidateOptions(options);
         ValidatePlan(plan, options);
         cancellationToken.ThrowIfCancellationRequested();
 
         string path = Path.GetFullPath(imagePath);
         Stopwatch clock = Stopwatch.StartNew();
-        byte[] weights = DvdRgbkColorMap.Load(path, options.FastParallelism, cancellationToken);
+        byte[]? weights = calibration ? null : DvdRgbkColorMap.Load(path, options.FastParallelism, cancellationToken, options.ColorCalibration);
         DvdTrackGeometry geometry = CreateTrackGeometry(options);
         double startAngle = options.StartAngleDegrees * (Math.PI / 180);
         double sourceScale = DvdRgbkColorMap.Center / options.SamplingImageOuterRadiusMm;
         int angularCells = Math.Max(4096, (int)Math.Ceiling(Math.Tau * options.OuterRadiusMm / DataFrameLengthMm));
         int blocks = checked((int)(options.OutputSectors / BlockSectors));
+        double calibrationRingWidth = (options.OutputOuterRadiusMm - options.InnerRadiusMm) / 4;
         int firstBlock = checked((int)((plan?.DrawingStartLba ?? 0) / BlockSectors));
         int endBlock = checked((int)((plan?.DrawingEndLbaExclusive ?? options.OutputSectors) / BlockSectors));
         byte[] buffer = new byte[ChunkBlocks * BlockBytes];
@@ -141,7 +165,7 @@ public static class DvdRgbkStreamingGenerator
             {
                 int block = first + index;
                 Span<byte> payload = buffer.AsSpan(index * BlockBytes, BlockBytes);
-                FillScrambledBlock(geometry, block, startAngle, sourceScale, angularCells, weights, payload);
+                FillScrambledBlock(geometry, block, startAngle, sourceScale, angularCells, weights, payload, options, calibrationRingWidth);
                 UnscrambleBlock(payload, PsnOffset + (uint)(block * BlockSectors));
             }
 
@@ -189,7 +213,7 @@ public static class DvdRgbkStreamingGenerator
         ValidatePlan(plan, options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        byte[] weights = DvdRgbkColorMap.Load(imagePath, options.FastParallelism, cancellationToken);
+        byte[] weights = DvdRgbkColorMap.Load(imagePath, options.FastParallelism, cancellationToken, options.ColorCalibration);
         byte[] preview = new byte[checked(outputSize * outputSize * 4)];
         double center = (outputSize - 1) / 2.0;
         double mmPerPixel = options.OutputOuterRadiusMm / center;
@@ -217,7 +241,7 @@ public static class DvdRgbkStreamingGenerator
                 if (radiusSquared >= innerSquared && radiusSquared <= outerSquared)
                 {
                     uint mix = DvdRgbkColorMap.Sample(weights, px * cos - py * sin, px * sin + py * cos, sourceScale);
-                    DvdRgbkColorMap.WritePreviewPixel(mix, preview.AsSpan((y * outputSize + x) * 4, 4));
+                    DvdRgbkColorMap.WritePreviewPixel(mix, preview.AsSpan((y * outputSize + x) * 4, 4), options.ColorCalibration);
                 }
             }
         }
@@ -231,7 +255,7 @@ public static class DvdRgbkStreamingGenerator
         if (!IsSupported(options))
         {
             throw new ArgumentException(
-                "DVD RGBK requires a supported calibrated DVD-R or DVD-RW preset with its full writable capacity and read compatibility disabled.",
+                "DVD RGBK requires a matching DVD-R color calibration or a supported measured preset, with read compatibility disabled.",
                 nameof(options));
         }
 
@@ -250,12 +274,18 @@ public static class DvdRgbkStreamingGenerator
             options.PitchLinear, options.PitchQuadratic, options.PitchCubic);
 
     private static void FillScrambledBlock(DvdTrackGeometry geometry, int block, double startAngle, double sourceScale,
-        int angularCells, byte[] weights, Span<byte> payload)
+        int angularCells, byte[]? weights, Span<byte> payload, DvdStreamingOptions options, double calibrationRingWidth)
     {
         double blockStart = block * BlockLengthMm;
         foreach (FrameCell cell in DataFrames)
         {
             (double radius, double angle) = geometry.AtArcLengthFast(blockStart + cell.CenterMm);
+            if (weights is null)
+            {
+                int ring = Math.Clamp((int)((radius - options.InnerRadiusMm) / calibrationRingWidth), 0, 3);
+                RowTextures[ring].AsSpan(cell.StartColumn, cell.Length).CopyTo(payload[cell.PayloadOffset..]);
+                continue;
+            }
             double turns = angle / Math.Tau;
             int track = (int)turns;
             int azimuthCell = (int)((turns - track) * angularCells);
@@ -269,6 +299,7 @@ public static class DvdRgbkStreamingGenerator
             int green = red + (int)((mix >> 8) & 255);
             int blue = green + (int)((mix >> 16) & 255);
             int texture = target < red ? 0 : target < green ? 1 : target < blue ? 2 : 3;
+            if (options.ColorCalibration is { MeasuredColors: null } calibrated) texture = calibrated.TextureIndex(texture);
             RowTextures[texture].AsSpan(cell.StartColumn, cell.Length).CopyTo(payload[cell.PayloadOffset..]);
         }
     }

@@ -31,7 +31,8 @@ public sealed record ProjectDialogResult(
     string SavePath,
     bool BluRayInvertMapping = false,
     long? UsableSectors = null,
-    bool SynchronizePreview = false);
+    bool SynchronizePreview = false,
+    DvdColorCalibration? DvdColorCalibration = null);
 
 /// <summary>The name the user gave a preset in the save dialog. Null (from the handler)
 /// means the user cancelled.</summary>
@@ -44,6 +45,7 @@ public partial class ProjectDialogViewModel : ObservableObject
     private readonly DiscParametersState _state;
     private readonly RecentTemplateStore _recentTemplates;
     private readonly bool _editMode;
+    private DvdColorCalibration? _templateColorCalibration;
 
     /// <summary>Left-pane tab order: recently confirmed templates first, then one category
     /// per disc family. User-saved presets live inside their family's category.</summary>
@@ -65,6 +67,7 @@ public partial class ProjectDialogViewModel : ObservableObject
         _state = state;
         _recentTemplates = recentTemplates;
         _editMode = request.EditMode;
+        _templateColorCalibration = _editMode ? state.DvdColorCalibration : null;
         // Project settings start from the open project's BD polarity; switching to a preset
         // replaces it along with the geometry.
         _templateInvertMapping = _state.BdInvertMapping;
@@ -512,6 +515,7 @@ public partial class ProjectDialogViewModel : ObservableObject
     private void ApplyTemplate()
     {
         ProjectTemplateTile? tile = SelectedTemplate;
+        _templateColorCalibration = null;
         _templateInvertMapping = Family == OpticalDiscFamily.BluRay && _state.BdInvertMapping;
         if (tile?.PresetId is null)
         {
@@ -551,6 +555,7 @@ public partial class ProjectDialogViewModel : ObservableObject
         {
             DvdDiscPreset preset = _state.DvdPresets.FirstOrDefault(p => p.Id == tile.PresetId)
                 ?? DvdDiscPreset.Manual;
+            _templateColorCalibration = preset.DvdColorCalibration;
             if (!preset.IsCustom)
             {
                 InnerRadiusText = preset.InnerRadiusMm.ToString("R", CultureInfo.InvariantCulture);
@@ -663,7 +668,8 @@ public partial class ProjectDialogViewModel : ObservableObject
             savePath,
             BluRayInvertMapping: Family == OpticalDiscFamily.BluRay && _templateInvertMapping,
             UsableSectors: DiscParametersState.ParseUsableSectors(Family, sectors, UsableSectorsText),
-            SynchronizePreview: _appliedTemplate is not null);
+            SynchronizePreview: _appliedTemplate is not null,
+            DvdColorCalibration: Family == OpticalDiscFamily.Dvd ? _templateColorCalibration : null);
     }
 
     /// <summary>Shared by confirming the dialog and saving a preset: the geometry fields with
@@ -737,7 +743,8 @@ public partial class ProjectDialogViewModel : ObservableObject
                 pitchCubic,
                 invertMapping: Family == OpticalDiscFamily.BluRay && _templateInvertMapping,
                 usableSectors: DiscParametersState.ParseUsableSectors(Family, sectors, UsableSectorsText),
-                applyPreset: _editMode);
+                applyPreset: _editMode,
+                colorCalibration: Family == OpticalDiscFamily.Dvd ? _templateColorCalibration : null);
             ErrorMessage = string.Empty;
             SavedPresetMessage = L.F($"已保存为预设：{displayName}");
             if (_editMode)

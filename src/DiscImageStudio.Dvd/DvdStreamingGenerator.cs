@@ -25,7 +25,8 @@ public sealed record DvdStreamingOptions(
     bool ReadCompatibility = false,
     uint? UsableSectors = null,
     double? SourceImageOuterRadiusMm = null,
-    string ReadCompatibilityMode = DvdReadCompatibilityModes.Current)
+    string ReadCompatibilityMode = DvdReadCompatibilityModes.Current,
+    DvdColorCalibration? ColorCalibration = null)
 {
     /// <summary>Physical channel-bit length of the DVD scheme; the UI no longer exposes it.</summary>
     public const double StandardChannelBitLengthNm = 133.3;

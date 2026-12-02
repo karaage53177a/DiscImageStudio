@@ -111,6 +111,7 @@ public partial class DiscParametersState : ObservableObject
     [ObservableProperty] private bool _dvdReadCompatibility;
     [ObservableProperty] private string _dvdReadCompatibilityMode = DvdReadCompatibilityModes.Current;
     [ObservableProperty] private bool _dvdUseRgbk;
+    [ObservableProperty] private DvdColorCalibration? _dvdColorCalibration;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary), nameof(DvdActualPitchSummary))] private string _dvdTotalSectors = "2295104";
     [ObservableProperty] private string _dvdUsableSectors = string.Empty;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DvdPitchSummary))] private string _dvdInnerRadius = "24.0";
@@ -515,7 +516,8 @@ public partial class DiscParametersState : ObservableObject
         double pitchCubic = 0,
         bool invertMapping = false,
         long? usableSectors = null,
-        bool applyPreset = false)
+        bool applyPreset = false,
+        DvdColorCalibration? colorCalibration = null)
     {
         string name = displayName.Trim();
         if (name.Length == 0)
@@ -556,7 +558,8 @@ public partial class DiscParametersState : ObservableObject
                         PitchLinear: pitchLinear,
                         PitchQuadratic: pitchQuadratic,
                         PitchCubic: pitchCubic,
-                        UsableSectors: checked((uint)usable)),
+                        UsableSectors: checked((uint)usable),
+                        DvdColorCalibration: colorCalibration),
                 ],
             },
             OpticalDiscFamily.BluRay => user with
@@ -688,7 +691,8 @@ public partial class DiscParametersState : ObservableObject
                 PitchQuadratic: value.PitchQuadratic,
                 PitchCubic: value.PitchCubic,
                 Contributor: value.Contributor,
-                UsableSectors: value.UsableSectors))
+                UsableSectors: value.UsableSectors,
+                DvdColorCalibration: value.DvdColorCalibration))
             .ToList();
         dvdPresets.Add(ManualDvdPreset);
 
@@ -916,6 +920,7 @@ public partial class DiscParametersState : ObservableObject
                 DvdPitchLinear = FormatPresetNumber(preset.PitchLinear);
                 DvdPitchQuadratic = FormatPresetNumber(preset.PitchQuadratic);
                 DvdPitchCubic = FormatPresetNumber(preset.PitchCubic);
+                DvdColorCalibration = preset.DvdColorCalibration;
                 SynchronizePreviewGeometry(OpticalDiscFamily.Dvd);
             }
         }

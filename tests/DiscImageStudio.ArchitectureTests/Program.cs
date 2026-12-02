@@ -10,6 +10,12 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
+if (args is ["--test-dvd-color-calibration"])
+{
+    DvdColorCalibrationTests.Run();
+    return;
+}
+
 if (args is ["--test-media-identification"])
 {
     MediaIdentificationTests.Run();
@@ -272,6 +278,7 @@ ProjectDialogPresetTests.Run();
 PresetApplicationTests.Run();
 CalibrationConfirmedFitTests.Run();
 ProjectStoreTests.Run();
+DvdColorCalibrationTests.Run();
 ProjectSessionTests.Run();
 CdRgbkProjectTests.Run();
 FilePlacementProjectTests.Run();

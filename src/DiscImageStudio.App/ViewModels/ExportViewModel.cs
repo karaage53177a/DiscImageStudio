@@ -67,7 +67,7 @@ public partial class ExportViewModel : ObservableObject
                 or nameof(DiscParametersState.DvdTotalSectors) or nameof(DiscParametersState.DvdUsableSectors)
                 or nameof(DiscParametersState.DvdInnerRadius) or nameof(DiscParametersState.DvdOuterRadius)
                 or nameof(DiscParametersState.DvdPitchLinear) or nameof(DiscParametersState.DvdPitchQuadratic)
-                or nameof(DiscParametersState.DvdPitchCubic))
+                or nameof(DiscParametersState.DvdPitchCubic) or nameof(DiscParametersState.DvdColorCalibration))
                 RefreshOutputMode();
         };
     }
@@ -453,6 +453,7 @@ public partial class ExportViewModel : ObservableObject
                     dataEndLbaExclusive = plan.FilesystemEndLbaExclusive,
                 },
                 referenceIncidenceDegrees = DvdRgbkStreamingGenerator.ReferenceIncidenceDegrees,
+                colorCalibration = options.ColorCalibration,
                 imageMapping = new
                 {
                     options.TotalSectors,
