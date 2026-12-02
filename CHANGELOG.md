@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+## [1.8.0-rgb-alpha1] - 2026-12-03
+
+### 日本語
+
+DVD RGBKの前提条件を見直し、固定メディア指定から対応実測プリセット／DVD-R校正済みプリセット前提へ更新。
+
+- `DvdColorCalibration` を新規導入し、幾何条件・色割当・実測色を`DiscParametersState`/プリセット/プロジェクトに保存可能化
+- 校正フローに第4段階 `Color` を追加し、XAML/UIと`CalibrationViewModel` を拡張（生成・読込・適用・復元）
+- 手動採色用 `ColorSampleWindow` を追加（リング1〜4のクリック採色、5×5近傍中央値）
+- 生成系を拡張し、`DvdRgbkStreamingGenerator`/`DvdRgbkColorMap` に校正情報を反映、`MeasuredColorMixer` で混色重み計算対応
+- DVD-R色見本専用 `GenerateColorCalibration` を追加し、単層DVD-R厳格条件と `.dvd-color.json` 再利用フローを実装
+- 容量判定を `DvdRgbkProject.FitsCapacity` に集約し、校正DVD-R時の許容条件と書込検証を `free >=` に緩和
+- `DvdColorModeExplicit` を追加し、旧プロジェクト互換と明示モード保持を両立
+- 関連ViewModel監視に `DvdColorCalibration` を追加し、再計算・再描画・出力条件更新を連動
+- ローカライズ資産/手順書を追加し、`DvdColorCalibrationTests` で判定・UI・保存互換を網羅検証
+
+### 中文
+
+- 新增 `DvdColorCalibration`，可将几何条件、颜色映射及实测颜色 保存至 `DiscParametersState`/预设/项目中
+- 在校准流程中新增第4阶段 `Color`，并扩展了XAML/UI与 `CalibrationViewModel`（生成、读取、应用、还原）
+- 新增用于手动采色的 `ColorSampleWindow` （点击环1～4进行采色，5×5邻域中值）
+- 扩展生成系统，将校准信息反映到 `DvdRgbkStreamingGenerator`/`DvdRgbkColorMap` 中， 并通过 `MeasuredColorMixer` 支持混色权重计算
+- 添加专用于 DVD-R 色样本的 `GenerateColorCalibration`， 并实现了单层 DVD-R 的严格条件及 `.dvd-color.json` 复用流程
+- 将容量判定整合至 `DvdRgbkProject.FitsCapacity`， 并将校准 DVD-R 时的容许条件和写入验证放宽为 `free >=`
+- 新增 `DvdColorModeExplicit`，兼顾旧项目兼容性与 显式模式的保留
+- 在相关 ViewModel 监视中新增 `DvdColorCalibration`， 实现重新计算、重绘及输出条件更新的联动
+- 新增本地化资源/操作指南， 通过 `DvdColorCalibrationTests` 对判定、UI 及保存兼容性进行全面验证
+
+### English
+
+- Introduced `DvdColorCalibration`, enabling the saving of geometric conditions, color mapping, and measured colors to `DiscParametersState`, presets, and projects
+- Added a fourth stage, `Color`, to the calibration flow, and extended the XAML/UI and `CalibrationViewModel` (generate, load, apply, restore)
+- Added `ColorSampleWindow` for manual color sampling (click-to-sample in rings 1–4, 5×5 neighborhood median)
+- Expanded the generation system to incorporate calibration information into
+`DvdRgbkStreamingGenerator` and `DvdRgbkColorMap`, and added support for color mixing weight calculations in `MeasuredColorMixer`
+- Added `GenerateColorCalibration` specifically for DVD-R color samples, implementing strict conditions for single-layer DVD-Rs and a workflow for reusing `.dvd-color.json`
+- Consolidated capacity checks into `DvdRgbkProject.FitsCapacity`, relaxing the tolerance conditions and write verification for calibrated DVD-Rs to `free >=`
+- Added `DvdColorModeExplicit` to ensure both backward compatibility with legacy projects and preservation of explicit mode
+- Added `DvdColorCalibration` to the list of monitored ViewModels, enabling coordinated recalculation, redrawing, and output condition updates
+- Added localization assets and documentation, and comprehensively verified validation, UI, and save compatibility via `DvdColorCalibrationTests`
+
 ## [1.8.0] - 2026-12-02
 
 ### 中文
